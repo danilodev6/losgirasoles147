@@ -45,15 +45,17 @@ npm run build
 1. Crear el proyecto en Vercel vinculado a este repo (auto-deploy por push
    a `main`). El `buildCommand` ya corre `prisma migrate deploy && next build`
    (ver `vercel.json`).
-2. Crear la base: pestaña **Storage** → **Create Database** → **Postgres** →
-   ponerle nombre → **Connect** al proyecto. Esto crea variables como
-   `POSTGRES_URL`, pero la app lee `DATABASE_URL`, así que hay que crearla:
-3. Ir a **Settings → Environment Variables** y agregar (para Production;
-   tildar también Preview si querés probar branches):
-   - `DATABASE_URL`: **NO** usar la local de ejemplo (`127.0.0.1` falla con
-     `P1001`). Copiar la connection string **SIN pool** de la base: en
-     Storage → tu base → pestaña `.env.local` o `Show secret`, la que dice
-     `POSTGRES_URL_NON_POOLING` (host *sin* `-pooler`, puerto 5432).
+2. Crear la base **gratis en Neon** (https://neon.tech, es el mismo motor
+   que usa Vercel Postgres; plan gratuito sin tarjeta, de sobra para uso
+   familiar): entrar con GitHub → **New Project** → ponerle nombre.
+   En el dashboard del proyecto, copiar la connection string **Directa**
+   (hay un selector Pooled/Direct: elegir **Direct**; es la que tiene el
+   host *sin* `-pooler`).
+3. Ir en Vercel a **Settings → Environment Variables** y agregar (para
+   Production; tildar también Preview si querés probar branches):
+   - `DATABASE_URL`: pegar la connection string **directa** de Neon. **NO**
+     usar la local de ejemplo (`127.0.0.1` falla con `P1001`), ni la pooled
+     (el pool transaccional rompe las transacciones interactivas de Prisma).
    - `APP_USER`: nombre de usuaria (p. ej. `maria`).
    - `APP_PASSWORD_HASH`: hash bcrypt de la contraseña (coste 10):
      ```bash

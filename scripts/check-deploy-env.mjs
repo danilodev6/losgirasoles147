@@ -10,7 +10,7 @@ if (process.env.VERCEL === "1") {
   const problems = [];
   if (databaseUrl === "") {
     problems.push(
-      "DATABASE_URL is not set. Create a Vercel Postgres database, connect it to this project, and copy its NON-POOLING connection string into DATABASE_URL.",
+      "DATABASE_URL is not set. Create a free Neon database and copy its DIRECT connection string into DATABASE_URL.",
     );
   } else {
     let host = "";
@@ -23,7 +23,7 @@ if (process.env.VERCEL === "1") {
     }
     if (["localhost", "127.0.0.1", "0.0.0.0", "::1"].includes(host)) {
       problems.push(
-        `DATABASE_URL points at a local database (${host}). On Vercel it must be the Postgres connection string from Storage (use the non-pooling URL).`,
+        `DATABASE_URL points at a local database (${host}). On Vercel it must be the DIRECT connection string from your free Neon database.`,
       );
     }
   }
@@ -37,6 +37,15 @@ if (process.env.VERCEL === "1") {
       console.error(`deploy-env: ${problem}`);
     }
     process.exit(1);
+  }
+  try {
+    if (new URL(databaseUrl).hostname.includes("-pooler")) {
+      console.log(
+        "deploy-env: warning: DATABASE_URL looks pooled; use the DIRECT connection string or interactive transactions may fail.",
+      );
+    }
+  } catch {
+    // Already validated above; nothing to add.
   }
 }
 
