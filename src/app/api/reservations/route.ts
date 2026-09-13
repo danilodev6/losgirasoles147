@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 
 import { isValidCivilDate, nightsBetween } from "@/domain/dates";
+import { currentUsername } from "@/lib/auth-actions";
 import { getCalendarStaysInRange } from "@/server/reservations";
 
 // Bounded read endpoint consumed by the calendar view: returns the stays
@@ -10,6 +11,12 @@ import { getCalendarStaysInRange } from "@/server/reservations";
 const MAX_RANGE_NIGHTS = 400;
 
 export async function GET(request: Request): Promise<NextResponse> {
+  if ((await currentUsername()) === null) {
+    return NextResponse.json(
+      { message: "Iniciá sesión para ver el calendario." },
+      { status: 401 },
+    );
+  }
   const params = new URL(request.url).searchParams;
   const from = params.get("from") ?? "";
   const to = params.get("to") ?? "";

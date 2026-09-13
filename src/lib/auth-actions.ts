@@ -56,3 +56,14 @@ export async function currentUsername(): Promise<string | null> {
   const store = await cookies();
   return verifySession(store.get(SESSION_COOKIE)?.value);
 }
+
+// Gate for every authenticated entry point (layouts, actions, API routes).
+// Throws a login redirect when there is no valid session. Lives here (Node
+// runtime) instead of Edge middleware so it runs where the data lives.
+export async function requireUsername(): Promise<string> {
+  const username = await currentUsername();
+  if (username === null) {
+    redirect("/login");
+  }
+  return username;
+}

@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import type { PrismaClient } from "@/generated/prisma/client";
 import type { ExpenseInput } from "@/domain/schemas";
 import { db } from "@/server/db";
+import { requireUsername } from "@/lib/auth-actions";
 import {
   ExpenseNotFoundError,
   ExpenseValidationError,
@@ -73,6 +74,7 @@ export async function createExpenseActionWithClient(
 export async function createExpenseAction(
   input: ExpenseInput,
 ): Promise<SaveExpenseResult> {
+  await requireUsername();
   const result = await createExpenseActionWithClient(input, db);
   if (result.ok) {
     revalidateBalance();
@@ -102,6 +104,7 @@ export async function updateExpenseActionWithClient(
 export async function updateExpenseAction(
   payload: UpdateExpensePayload,
 ): Promise<SaveExpenseResult> {
+  await requireUsername();
   const result = await updateExpenseActionWithClient(payload, db);
   if (result.ok) {
     revalidateBalance();
@@ -125,6 +128,7 @@ export async function deleteExpenseActionWithClient(
 export async function deleteExpenseAction(
   id: string,
 ): Promise<ExpenseMutationResult> {
+  await requireUsername();
   const result = await deleteExpenseActionWithClient(id, db);
   if (result.ok) {
     revalidateBalance();

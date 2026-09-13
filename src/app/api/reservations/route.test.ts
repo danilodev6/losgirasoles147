@@ -1,5 +1,6 @@
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
+import { SESSION_COOKIE, signSession } from "@/lib/auth";
 import { GET } from "@/app/api/reservations/route";
 import { getCalendarStaysInRange } from "@/server/reservations";
 import {
@@ -7,11 +8,34 @@ import {
   type IsolatedDatabase,
 } from "../../../../tests/database-helpers";
 
+const session = vi.hoisted(() => ({ token: undefined as string | undefined }));
+
+// The route reads the session through next/headers, which has no request
+// scope under Vitest: serve a signed test token instead.
+vi.mock("next/headers", () => ({
+  cookies: async () => ({
+    get: (name: string) =>
+      name === SESSION_COOKIE && session.token !== undefined
+        ? { value: session.token }
+        : undefined,
+    set: () => {},
+    delete: () => {},
+  }),
+}));
+
 const SETUP_TIMEOUT_MS = 120000;
+
+const savedEnv = {
+  APP_USER: process.env.APP_USER,
+  SESSION_SECRET: process.env.SESSION_SECRET,
+};
 
 let database: IsolatedDatabase;
 
 beforeAll(async () => {
+  process.env.APP_USER = "testuser";
+  process.env.SESSION_SECRET = "route-test-secret-0123456789abcdef";
+  session.token = await signSession("testuser");
   database = await createIsolatedDatabase();
   await database.client.reservation.create({
     data: {
@@ -37,6 +61,17 @@ beforeAll(async () => {
 
 afterAll(async () => {
   await database.cleanup();
+  if (savedEnv.APP_USER === undefined) {
+    delete process.env.APP_USER;
+  } else {
+    process.env.APP_USER = savedEnv.APP_USER;
+  }
+  if (savedEnv.SESSION_SECRET === undefined) {
+    delete process.env.SESSION_SECRET;
+  } else {
+    process.env.SESSION_SECRET = savedEnv.SESSION_SECRET;
+  }
+  session.token = undefined;
 });
 
 describe("getCalendarStaysInRange", () => {
@@ -64,6 +99,17 @@ describe("getCalendarStaysInRange", () => {
 });
 
 describe("GET /api/reservations", () => {
+  it("answers 401 without a session", async () => {
+    session.token = undefined;
+    const response = await GET(
+      new Request(
+        "http://localhost/api/reservations?from=2026-09-01&to=2026-10-01",
+      ),
+    );
+    expect(response.status).toBe(401);
+    session.token = await signSession("testuser");
+  });
+
   it("rejects missing, malformed and inverted ranges in Spanish", async () => {
     for (const url of [
       "http://localhost/api/reservations",

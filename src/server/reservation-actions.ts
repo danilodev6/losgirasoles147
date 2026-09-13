@@ -17,6 +17,7 @@ import {
   type FieldIssue,
 } from "@/server/reservations";
 import { db } from "@/server/db";
+import { requireUsername } from "@/lib/auth-actions";
 
 // The form client calls createReservationAction and either navigates to the
 // new detail page or shows the returned Spanish message while keeping the
@@ -79,6 +80,7 @@ export async function createReservationActionWithClient(
 export async function createReservationAction(
   input: ReservationInput,
 ): Promise<CreateReservationResult> {
+  await requireUsername();
   const result = await createReservationActionWithClient(input, db);
   if (result.ok) {
     revalidatePath("/");
@@ -112,6 +114,7 @@ export async function updateReservationActionWithClient(
 export async function updateReservationAction(
   payload: UpdateReservationPayload,
 ): Promise<CreateReservationResult> {
+  await requireUsername();
   const result = await updateReservationActionWithClient(payload, db);
   if (result.ok) {
     revalidatePath("/");
@@ -144,6 +147,7 @@ export async function cancelReservationActionWithClient(
 export async function cancelReservationAction(
   id: string,
 ): Promise<MutationResult> {
+  await requireUsername();
   const result = await cancelReservationActionWithClient(id, db);
   if (result.ok) {
     revalidatePath("/");
@@ -171,6 +175,7 @@ export async function deleteReservationActionWithClient(
 export async function deleteReservationAction(
   id: string,
 ): Promise<MutationResult> {
+  await requireUsername();
   const result = await deleteReservationActionWithClient(id, db);
   if (result.ok) {
     revalidatePath("/");

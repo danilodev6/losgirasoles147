@@ -1,12 +1,16 @@
 import type { ReactNode } from "react";
 
 import { AppNavigation } from "@/components/layout/app-navigation";
+import { requireUsername } from "@/lib/auth-actions";
 
 // Primary application shell: floating sidebar on desktop, top bar on narrow
-// widths, and a wide independent scrolling content area.
-export default function AppLayout({
+// widths, and a wide independent scrolling content area. Gated here so every
+// page under (app) requires a session (auth lives in the Node runtime,
+// not in Edge middleware).
+export default async function AppLayout({
   children,
 }: Readonly<{ children: ReactNode }>) {
+  await requireUsername();
   return (
     <div className="flex min-h-screen flex-col md:flex-row">
       <AppNavigation />
