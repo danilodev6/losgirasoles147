@@ -1,19 +1,33 @@
-import { PrismaBetterSqlite3 } from "@prisma/adapter-better-sqlite3";
+import { Pool } from "pg";
+import { PrismaPg } from "@prisma/adapter-pg";
 
 import { PrismaClient } from "@/generated/prisma/client";
-import { resolveDatabaseFileUrl } from "@/lib/paths";
 
-// Server-only database access. This module opens a direct SQLite connection,
-// so it must never be imported from client components. UI code reaches it
-// through Server Actions and Route Handlers (added in later phases).
+// Server-only database access. This module opens a pooled PostgreSQL
+// connection, so it must never be imported from client components. UI code
+// reaches it through Server Actions and Route Handlers.
 
-// Creates an isolated client for any database file. Tests use this factory
-// with a temporary file; application code uses the shared singleton below.
-export function createDatabaseClient(
-  databaseFileUrl: string = resolveDatabaseFileUrl(),
-): PrismaClient {
-  const adapter = new PrismaBetterSqlite3({ url: databaseFileUrl });
-  return new PrismaClient({ adapter });
+function resolveConnectionString(url?: string): string {
+  const connectionString = url ?? process.env.DATABASE_URL;
+  if (connectionString === undefined || connectionString.trim() === "") {
+    throw new Error(
+      "DATABASE_URL is not set. Point it at the PostgreSQL database.",
+    );
+  }
+  return connectionString;
+}
+
+const clientPools = new WeakMap<PrismaClient, Pool>();
+
+// Creates an isolated client over its own connection pool. Tests use this
+// factory with a dedicated database; application code uses the shared
+// singleton below.
+export function createDatabaseClient(url?: string): PrismaClient {
+  const pool = new Pool({ connectionString: resolveConnectionString(url) });
+  const adapter = new PrismaPg(pool);
+  const client = new PrismaClient({ adapter });
+  clientPools.set(client, pool);
+  return client;
 }
 
 interface GlobalWithDatabaseClient {
@@ -22,19 +36,26 @@ interface GlobalWithDatabaseClient {
 
 const globalForDatabase = globalThis as unknown as GlobalWithDatabaseClient;
 
-// Reused across hot reloads in development so a single process keeps a
-// single connection pool.
+// Cached on globalThis in every environment: reused across hot reloads in
+// development (avoids pool exhaustion) and across invocations wherever the
+// serverless runtime reuses the module scope (standard and safe).
 export const db: PrismaClient =
   globalForDatabase.databaseClient ?? createDatabaseClient();
 
-if (process.env.NODE_ENV !== "production") {
-  globalForDatabase.databaseClient = db;
-}
+globalForDatabase.databaseClient = db;
 
-// Releases the underlying connection. Scripts and tests call this during
-// teardown so the process exits cleanly and temporary files can be removed.
+// Releases the underlying pool. Scripts and tests call this during teardown
+// so the process exits cleanly.
 export async function disconnectDatabase(
   client: PrismaClient = db,
 ): Promise<void> {
-  await client.$disconnect();
+  try {
+    await client.$disconnect();
+  } finally {
+    const pool = clientPools.get(client);
+    if (pool !== undefined) {
+      clientPools.delete(client);
+      await pool.end();
+    }
+  }
 }

@@ -12,7 +12,7 @@
 
 # testing
 /coverage
-/e2e/.test-db/
+/e2e/.auth/
 /test-results/
 /playwright-report/
 
@@ -22,7 +22,6 @@
 
 # production
 /build
-/dist/
 
 # misc
 .DS_Store
@@ -37,10 +36,6 @@ yarn-error.log*
 # env files (can opt-in for committing if needed)
 .env*
 !.env.example
-
-# datos locales y backups (Fase 3 en adelante; nunca commitear la base real)
-/data/
-/backups/
 
 # prisma generated client (recreated by `prisma generate` via postinstall)
 /src/generated/

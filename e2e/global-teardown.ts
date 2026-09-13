@@ -1,11 +1,19 @@
-import { rmSync } from "node:fs";
-import { join } from "node:path";
+import { Client } from "pg";
 
-// Removes the throwaway database after the suite, successful or not.
-// process.cwd() keeps this file loadable without ESM (see playwright.config).
+import { TEST_DATABASE_URL } from "./test-database";
+
+// Empties the shared Postgres test database after the suite, successful or
+// not. The database itself is left in place for the next run.
 async function globalTeardown(): Promise<void> {
-  const rootDir = process.cwd();
-  rmSync(join(rootDir, "e2e", ".test-db"), { recursive: true, force: true });
+  const client = new Client({ connectionString: TEST_DATABASE_URL });
+  await client.connect();
+  try {
+    await client.query(
+      'TRUNCATE "Reservation", "Expense" RESTART IDENTITY CASCADE',
+    );
+  } finally {
+    await client.end();
+  }
 }
 
 export default globalTeardown;

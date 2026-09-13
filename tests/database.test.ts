@@ -1,8 +1,7 @@
-import { readdirSync } from "node:fs";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
-import { resolveDatabaseFileUrl } from "@/lib/paths";
 import {
+  TEST_DATABASE_URL,
   createIsolatedDatabase,
   type IsolatedDatabase,
 } from "./database-helpers";
@@ -101,12 +100,28 @@ describe("database persistence", () => {
   );
 
   it(
-    "writes only to the isolated temporary database",
+    "starts every isolated client from empty shared tables",
     async () => {
-      const files = readdirSync(database.directory);
-      expect(files.some((file) => file === "test.db")).toBe(true);
-      // The development database location is never used by this suite.
-      expect(resolveDatabaseFileUrl()).not.toContain(database.directory);
+      // The suite database is the shared Postgres test database, never the
+      // development one.
+      expect(TEST_DATABASE_URL).toContain("reservas_test");
+      await database.client.reservation.create({
+        data: {
+          guestName: "Laura Pérez",
+          phone: "3415556666",
+          checkIn: "2026-09-12",
+          checkOut: "2026-09-16",
+        },
+      });
+      // A new isolated client truncates the shared tables, so no suite ever
+      // sees another suite's rows.
+      const fresh = await createIsolatedDatabase();
+      try {
+        await expect(fresh.client.reservation.count()).resolves.toBe(0);
+        await expect(fresh.client.expense.count()).resolves.toBe(0);
+      } finally {
+        await fresh.cleanup();
+      }
     },
     SETUP_TIMEOUT_MS,
   );

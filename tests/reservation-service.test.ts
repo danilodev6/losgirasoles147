@@ -2,7 +2,6 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import type { ReservationInput } from "@/domain/schemas";
 import {
-  ReservationBusyError,
   ReservationConflictError,
   ReservationNotFoundError,
   ReservationValidationError,
@@ -13,7 +12,6 @@ import {
   parseSortDirection,
   searchReservations,
   updateReservation,
-  withBusyRetry,
 } from "@/server/reservations";
 import {
   createIsolatedDatabase,
@@ -396,49 +394,6 @@ describe("reservation service availability", () => {
     },
     SETUP_TIMEOUT_MS,
   );
-});
-
-describe("busy retry", () => {
-  function busyError(): Error {
-    return Object.assign(new Error("Transaction failed (P2034)"), {
-      code: "P2034",
-    });
-  }
-
-  it("repeats the whole operation until a busy lock clears", async () => {
-    let attempts = 0;
-    const result = await withBusyRetry(() => {
-      attempts += 1;
-      if (attempts < 3) {
-        throw busyError();
-      }
-      return Promise.resolve("stored");
-    });
-    expect(result).toBe("stored");
-    expect(attempts).toBe(3);
-  });
-
-  it("lets non-busy failures through without retrying", async () => {
-    let attempts = 0;
-    await expect(
-      withBusyRetry(() => {
-        attempts += 1;
-        throw new Error("Boom");
-      }),
-    ).rejects.toThrow("Boom");
-    expect(attempts).toBe(1);
-  });
-
-  it("reports an exhausted busy lock as a domain error", async () => {
-    await expect(
-      withBusyRetry(
-        () => {
-          throw busyError();
-        },
-        2,
-      ),
-    ).rejects.toBeInstanceOf(ReservationBusyError);
-  });
 });
 
 describe("reservation history search", () => {

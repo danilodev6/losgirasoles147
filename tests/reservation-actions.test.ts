@@ -1,5 +1,3 @@
-import { rmSync } from "node:fs";
-import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import type { ReservationInput } from "@/domain/schemas";
@@ -10,8 +8,9 @@ import {
   updateReservationActionWithClient,
 } from "@/server/reservation-actions";
 import { getReservationById } from "@/server/reservations";
-import { disconnectDatabase } from "@/server/db";
+import { createDatabaseClient, disconnectDatabase } from "@/server/db";
 import {
+  TEST_DATABASE_URL,
   createIsolatedDatabase,
   type IsolatedDatabase,
 } from "./database-helpers";
@@ -167,19 +166,26 @@ describe("createReservationAction", () => {
   it(
     "hides unexpected failures behind a generic message",
     async () => {
-      const broken = await createIsolatedDatabase();
-      await disconnectDatabase(broken.client);
-      rmSync(join(broken.directory, "test.db"));
-      const result = await createReservationActionWithClient(
-        reservationInput({ status: "RESERVED" }),
-        broken.client,
+      // A client pointed at a database that does not exist fails on first
+      // query, exercising the generic-error path without touching files.
+      const missingDatabaseUrl = TEST_DATABASE_URL.replace(
+        /\/[^/]*$/,
+        "/db_que_no_existe",
       );
-      await broken.cleanup();
-      expect(result.ok).toBe(false);
-      if (!result.ok) {
-        expect(result.message).toBe(
-          "Ocurrió un error inesperado. Intentá nuevamente.",
+      const broken = createDatabaseClient(missingDatabaseUrl);
+      try {
+        const result = await createReservationActionWithClient(
+          reservationInput({ status: "RESERVED" }),
+          broken,
         );
+        expect(result.ok).toBe(false);
+        if (!result.ok) {
+          expect(result.message).toBe(
+            "Ocurrió un error inesperado. Intentá nuevamente.",
+          );
+        }
+      } finally {
+        await disconnectDatabase(broken);
       }
     },
     SETUP_TIMEOUT_MS,

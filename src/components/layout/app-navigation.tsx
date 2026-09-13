@@ -1,9 +1,10 @@
 "use client";
 
-import { House } from "lucide-react";
+import { House, LogOut } from "lucide-react";
 import { usePathname } from "next/navigation";
 
 import { SidebarNav } from "@/components/layout/sidebar-nav";
+import { logoutAction } from "@/lib/auth-actions";
 
 // Client shell that wires the presentational SidebarNav to the real pathname.
 // Desktop shows a floating full-height sidebar; narrow widths get a basic top
@@ -31,6 +32,16 @@ export function AppNavigation() {
           </div>
         </div>
         <SidebarNav currentPath={currentPath} orientation="vertical" />
+        <div className="mt-auto px-2 pt-4">
+          <button
+            type="button"
+            onClick={() => logoutAction()}
+            className="flex min-h-12 w-full items-center gap-3 rounded-lg px-2 text-base font-medium text-zinc-600 transition-colors hover:bg-zinc-100 hover:text-zinc-950"
+          >
+            <LogOut aria-hidden="true" className="size-5 shrink-0" />
+            Cerrar sesión
+          </button>
+        </div>
       </aside>
       <header className="sticky top-0 z-40 border-b border-zinc-200/70 bg-white/95 p-3 shadow-sm backdrop-blur md:hidden">
         <div className="mb-2 flex items-center gap-2 px-1">
@@ -43,6 +54,16 @@ export function AppNavigation() {
           <p className="text-lg font-bold tracking-tight">Reservas Casa</p>
         </div>
         <SidebarNav currentPath={currentPath} orientation="horizontal" />
+        <div className="mt-2 flex justify-end px-1">
+          <button
+            type="button"
+            onClick={() => logoutAction()}
+            className="flex min-h-12 items-center gap-2 rounded-lg px-2 text-base font-medium text-zinc-600"
+          >
+            <LogOut aria-hidden="true" className="size-5 shrink-0" />
+            Cerrar sesión
+          </button>
+        </div>
       </header>
     </>
   );

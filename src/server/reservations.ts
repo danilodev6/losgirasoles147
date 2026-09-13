@@ -13,10 +13,10 @@ import {
 import { db } from "@/server/db";
 
 // Server-side reservation service. Every create/update whose result blocks
-// availability runs inside a serializable transaction guarded by a local
-// mutex: the clash is re-queried inside the transaction and only then is the
-// row written. This holds because v1 runs a single process against one
-// SQLite file; a multi-process setup would need a database-level guarantee.
+// availability runs inside a transaction that first takes a Postgres
+// advisory transaction lock: the clash is re-queried inside the transaction
+// and only then is the row written. The lock serializes concurrent writers
+// across processes, so overlapping stays can never slip through a race.
 
 export interface ServiceOptions {
   client?: PrismaClient;
@@ -87,69 +87,6 @@ export class ReservationInvalidStateError extends Error {
   }
 }
 
-// Local promise-chain mutex, scoped to reservation writes in this process.
-class WriteMutex {
-  private tail: Promise<void> = Promise.resolve();
-
-  async runExclusive<T>(task: () => Promise<T>): Promise<T> {
-    const previous = this.tail;
-    let release: () => void = () => {};
-    this.tail = new Promise<void>((resolve) => {
-      release = resolve;
-    });
-    await previous;
-    try {
-      return await task();
-    } finally {
-      release();
-    }
-  }
-}
-
-const reservationWriteMutex = new WriteMutex();
-
-const MAX_BUSY_ATTEMPTS = 3;
-const BUSY_RETRY_BASE_DELAY_MS = 25;
-
-export function isBusyError(error: unknown): boolean {
-  if (typeof error !== "object" || error === null) {
-    return false;
-  }
-  if ((error as { code?: unknown }).code === "P2034") {
-    return true;
-  }
-  if (error instanceof Error) {
-    return (
-      error.message.includes("SQLITE_BUSY") ||
-      /database (is|table is) locked/i.test(error.message)
-    );
-  }
-  return false;
-}
-
-// Retries the whole operation (mutex, transaction, clash lookup and write)
-// when SQLite reports a busy lock, never just the final insert/update.
-export async function withBusyRetry<T>(
-  operation: () => Promise<T>,
-  attempts: number = MAX_BUSY_ATTEMPTS,
-): Promise<T> {
-  for (let attempt = 1; ; attempt += 1) {
-    try {
-      return await operation();
-    } catch (error) {
-      if (!isBusyError(error)) {
-        throw error;
-      }
-      if (attempt >= attempts) {
-        throw new ReservationBusyError();
-      }
-      await new Promise((resolve) => {
-        setTimeout(resolve, BUSY_RETRY_BASE_DELAY_MS * attempt);
-      });
-    }
-  }
-}
-
 function parseReservationInput(rawInput: unknown): ReservationInput {
   const parsed = reservationSchema.safeParse(rawInput);
   if (!parsed.success) {
@@ -165,6 +102,14 @@ function parseReservationInput(rawInput: unknown): ReservationInput {
 
 interface ClashReader {
   reservation: Pick<PrismaClient["reservation"], "findFirst">;
+  $executeRaw: PrismaClient["$executeRaw"];
+}
+
+// Serializes blocking reservation writes across processes. Must run FIRST
+// inside the write transaction: the lock is held until the transaction
+// commits or rolls back, so the conflict query below sees a stable view.
+async function takeReservationWriteLock(tx: ClashReader): Promise<void> {
+  await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext('reservas-casa-reservations'))`;
 }
 
 // Finds any blocking stay overlapping [checkIn, checkOut), excluding the
@@ -194,17 +139,14 @@ export async function createReservation(
   if (!blocksAvailability(input.status)) {
     return client.reservation.create({ data: input });
   }
-  return reservationWriteMutex.runExclusive(() =>
-    withBusyRetry(() =>
-      client.$transaction(async (tx) => {
-        const clash = await findClashingStay(tx, input);
-        if (clash !== null) {
-          throw new ReservationConflictError(clash);
-        }
-        return tx.reservation.create({ data: input });
-      }),
-    ),
-  );
+  return client.$transaction(async (tx) => {
+    await takeReservationWriteLock(tx);
+    const clash = await findClashingStay(tx, input);
+    if (clash !== null) {
+      throw new ReservationConflictError(clash);
+    }
+    return tx.reservation.create({ data: input });
+  });
 }
 
 export async function updateReservation(
@@ -239,21 +181,18 @@ export async function updateReservation(
   if (!blocksAvailability(input.status)) {
     return client.reservation.update({ where: { id }, data: input });
   }
-  return reservationWriteMutex.runExclusive(() =>
-    withBusyRetry(() =>
-      client.$transaction(async (tx) => {
-        const current = await tx.reservation.findUnique({ where: { id } });
-        if (current === null) {
-          throw new ReservationNotFoundError();
-        }
-        const clash = await findClashingStay(tx, input, id);
-        if (clash !== null) {
-          throw new ReservationConflictError(clash);
-        }
-        return tx.reservation.update({ where: { id }, data: input });
-      }),
-    ),
-  );
+  return client.$transaction(async (tx) => {
+    await takeReservationWriteLock(tx);
+    const current = await tx.reservation.findUnique({ where: { id } });
+    if (current === null) {
+      throw new ReservationNotFoundError();
+    }
+    const clash = await findClashingStay(tx, input, id);
+    if (clash !== null) {
+      throw new ReservationConflictError(clash);
+    }
+    return tx.reservation.update({ where: { id }, data: input });
+  });
 }
 
 export async function getReservationById(
@@ -385,8 +324,8 @@ export interface ReservationSearchInput {
 // Searches history by guest name with a status filter. Results come back
 // ordered by check-in (newest first unless ascending is asked), so the
 // history reads chronologically either way. Name matching stays in
-// JavaScript because the SQLite driver rejects Prisma's case-insensitive
-// mode; rows arrive already ordered from the parameterized query.
+// JavaScript so the database query stays a simple parameterized range scan;
+// rows arrive already ordered from the query and are filtered in memory.
 export async function searchReservations(
   input: ReservationSearchInput,
   options: ServiceOptions = {},

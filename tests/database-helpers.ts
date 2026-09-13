@@ -1,47 +1,55 @@
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
 
 import type { PrismaClient } from "@/generated/prisma/client";
-import { toDatabaseFileUrl } from "@/lib/paths";
 import { createDatabaseClient, disconnectDatabase } from "@/server/db";
 
 const MIGRATION_TIMEOUT_MS = 120000;
 
-// Spins up a fully migrated database inside a unique temporary directory.
-// Suites use this instead of the real data directory, so production data is
-// never at risk during tests.
+// Shared Postgres database used by every suite. Override with
+// TEST_DATABASE_URL only when a custom Postgres instance is needed; the
+// default matches the local `reservas-pg` docker container.
+export const TEST_DATABASE_URL =
+  process.env.TEST_DATABASE_URL ??
+  "postgresql://reservas:reservas@127.0.0.1:5433/reservas_test";
+
+// Hands out a fresh client against the shared test database and empties both
+// tables first, so suites never see each other's rows. The schema itself is
+// migrated once by tests/global-setup.ts, not per suite.
 export interface IsolatedDatabase {
   client: PrismaClient;
-  directory: string;
-  databaseFileUrl: string;
   cleanup: () => Promise<void>;
 }
 
 export async function createIsolatedDatabase(): Promise<IsolatedDatabase> {
-  const directory = mkdtempSync(join(tmpdir(), "reservas-casa-test-"));
-  const databaseFileUrl = toDatabaseFileUrl(join(directory, "test.db"));
-  applyMigrations(databaseFileUrl);
-  const client = createDatabaseClient(databaseFileUrl);
+  const client = createDatabaseClient(TEST_DATABASE_URL);
+  try {
+    await client.$connect();
+  } catch (cause) {
+    await disconnectDatabase(client).catch(() => undefined);
+    throw new Error(
+      `Cannot reach the Postgres test database (${TEST_DATABASE_URL}). ` +
+        "Start it with `docker start reservas-pg` and make sure it exists.",
+      { cause },
+    );
+  }
+  await client.$executeRawUnsafe(
+    'TRUNCATE "Reservation", "Expense" RESTART IDENTITY CASCADE',
+  );
   return {
     client,
-    directory,
-    databaseFileUrl,
     cleanup: async () => {
       await disconnectDatabase(client);
-      rmSync(directory, { recursive: true, force: true });
     },
   };
 }
 
-// Applies all Prisma migrations to the given database file URL. Shared by
-// suites that manage their own temporary directories (e.g. backup tests).
-export function applyMigrations(databaseFileUrl: string): void {
+// Applies all Prisma migrations to the database at the given URL. The global
+// setup calls this once; suites never call it directly.
+export function applyMigrations(url: string): void {
   // npx resolves through npx.cmd on Windows without shell-specific syntax.
   const packageRunner = process.platform === "win32" ? "npx.cmd" : "npx";
   execFileSync(packageRunner, ["prisma", "migrate", "deploy"], {
-    env: { ...process.env, DATABASE_URL: databaseFileUrl },
+    env: { ...process.env, DATABASE_URL: url },
     stdio: "pipe",
     timeout: MIGRATION_TIMEOUT_MS,
   });
