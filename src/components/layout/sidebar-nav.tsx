@@ -61,7 +61,7 @@ export function SidebarNav({
       <ul
         className={cn(
           "flex gap-2",
-          orientation === "vertical" ? "flex-col" : "flex-row flex-wrap",
+          orientation === "vertical" ? "flex-col" : "flex-row",
         )}
       >
         {items.map((item) => {
@@ -78,23 +78,30 @@ export function SidebarNav({
                 aria-current={isActive ? "page" : undefined}
                 onClick={onNavigate}
                 className={cn(
-                  "group flex min-h-14 items-center gap-3 rounded-2xl px-3 py-3 text-base leading-tight font-semibold transition-all duration-200",
+                  "group flex min-h-14 items-center font-semibold leading-tight transition-all duration-200",
                   orientation === "vertical"
-                    ? "w-full justify-start text-left"
-                    : "flex-1 flex-col justify-center text-center",
+                    ? "w-full justify-start gap-3 rounded-2xl px-3 py-3 text-left text-base"
+                    : "flex-1 flex-col justify-center gap-1.5 rounded-xl px-1 py-2 text-center text-xs",
                   isActive
                     ? `${tint.pill} shadow-sm ring-1 ring-inset ring-black/[0.04]`
-                    : "text-zinc-600 hover:translate-x-0.5 hover:bg-zinc-100/80 hover:text-zinc-950",
+                    : cn(
+                        "text-zinc-600 hover:bg-zinc-100/80 hover:text-zinc-950",
+                        orientation === "vertical" && "hover:translate-x-0.5",
+                      ),
                 )}
               >
                 <span
                   aria-hidden="true"
                   className={cn(
-                    "flex size-10 shrink-0 items-center justify-center rounded-xl transition-all duration-200 group-hover:scale-105",
+                    "flex shrink-0 items-center justify-center rounded-xl transition-all duration-200 group-hover:scale-105",
+                    orientation === "vertical" ? "size-10" : "size-9",
                     isActive ? tint.chip : tint.chipIdle,
                   )}
                 >
-                  <Icon className="size-5" strokeWidth={2.1} />
+                  <Icon
+                    className={orientation === "vertical" ? "size-5" : "size-[18px]"}
+                    strokeWidth={2.1}
+                  />
                 </span>
                 {item.label}
               </Link>

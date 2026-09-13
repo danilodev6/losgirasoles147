@@ -44,26 +44,28 @@ export function AppNavigation() {
         </div>
       </aside>
       <header className="sticky top-0 z-40 border-b border-zinc-200/70 bg-white/95 p-3 shadow-sm backdrop-blur md:hidden">
-        <div className="mb-2 flex items-center gap-2 px-1">
-          <span
-            aria-hidden="true"
-            className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-sky-500 to-violet-500 text-white"
-          >
-            <House className="size-5" />
-          </span>
-          <p className="text-lg font-bold tracking-tight">Reservas Casa</p>
-        </div>
-        <SidebarNav currentPath={currentPath} orientation="horizontal" />
-        <div className="mt-2 flex justify-end px-1">
+        <div className="mb-2 flex items-center justify-between gap-2 px-1">
+          <div className="flex min-w-0 items-center gap-2">
+            <span
+              aria-hidden="true"
+              className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-sky-500 to-violet-500 text-white"
+            >
+              <House className="size-4" />
+            </span>
+            <p className="truncate text-base font-bold tracking-tight">
+              Reservas Casa
+            </p>
+          </div>
           <button
             type="button"
             onClick={() => logoutAction()}
-            className="flex min-h-12 items-center gap-2 rounded-lg px-2 text-base font-medium text-zinc-600"
+            className="flex min-h-11 shrink-0 items-center gap-1.5 rounded-lg px-2 text-sm font-medium text-zinc-600 hover:bg-zinc-100 hover:text-zinc-950"
           >
             <LogOut aria-hidden="true" className="size-5 shrink-0" />
-            Cerrar sesión
+            Salir
           </button>
         </div>
+        <SidebarNav currentPath={currentPath} orientation="horizontal" />
       </header>
     </>
   );
