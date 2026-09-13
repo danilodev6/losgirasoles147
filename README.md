@@ -45,20 +45,31 @@ npm run build
 1. Crear el proyecto en Vercel vinculado a este repo (auto-deploy por push
    a `main`). El `buildCommand` ya corre `prisma migrate deploy && next build`
    (ver `vercel.json`).
-2. Crear una base **Vercel Postgres** y cargar estas variables en el proyecto:
-   - `DATABASE_URL`: la connection string **SIN pool** (p. ej. el valor de
-     `POSTGRES_URL_NON_POOLING`). El pool transaccional rompe las
-     transacciones interactivas de Prisma.
+2. Crear la base: pestaña **Storage** → **Create Database** → **Postgres** →
+   ponerle nombre → **Connect** al proyecto. Esto crea variables como
+   `POSTGRES_URL`, pero la app lee `DATABASE_URL`, así que hay que crearla:
+3. Ir a **Settings → Environment Variables** y agregar (para Production;
+   tildar también Preview si querés probar branches):
+   - `DATABASE_URL`: **NO** usar la local de ejemplo (`127.0.0.1` falla con
+     `P1001`). Copiar la connection string **SIN pool** de la base: en
+     Storage → tu base → pestaña `.env.local` o `Show secret`, la que dice
+     `POSTGRES_URL_NON_POOLING` (host *sin* `-pooler`, puerto 5432).
    - `APP_USER`: nombre de usuaria (p. ej. `maria`).
    - `APP_PASSWORD_HASH`: hash bcrypt de la contraseña (coste 10):
      ```bash
      node -e "console.log(require('bcryptjs').hashSync('NUEVA-CONTRASEÑA', 10))"
      ```
+     Pegar el hash **tal cual** (en Vercel no se escapa nada; el escape
+     `\$` es solo para el `.env` local).
    - `SESSION_SECRET`: secreto de firma de sesión:
      ```bash
      openssl rand -base64 32
      ```
-3. Cada push a `main` migra y redespliega solo. Los backups los gestiona el
+4. **Redeploy** (Deployments → ⋯ → Redeploy) para que el build tome las
+   variables. Si algo falta o la URL apunta a localhost, el build falla
+   rápido con un mensaje `deploy-env:` que dice exactamente qué corregir
+   (en vez del críptico `P1001`).
+5. Cada push a `main` migra y redespliega solo. Los backups los gestiona el
    proveedor de la base; para un respaldo manual usar el panel de la base.
 
 ## Acceso
