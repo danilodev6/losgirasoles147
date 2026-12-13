@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import type { ReactNode } from "react";
+
+import { SITE_NAME } from "@/lib/site";
+
 import "./globals.css";
 
 const geistSans = Geist({
@@ -14,7 +17,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Reservas Casa",
+  title: { default: SITE_NAME, template: `%s | ${SITE_NAME}` },
   description: "Gestión doméstica de reservas de una vivienda turística",
 };
 

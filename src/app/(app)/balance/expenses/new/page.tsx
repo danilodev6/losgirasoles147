@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { ExpenseForm } from "@/components/balance/expense-form";
 
 export const metadata: Metadata = {
-  title: "Agregar gasto | Reservas Casa",
+  title: "Agregar gasto",
   description: "Registrar un gasto del mes",
 };
 

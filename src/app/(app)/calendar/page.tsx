@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { ReservationCalendar } from "@/components/calendar/reservation-calendar";
 
 export const metadata: Metadata = {
-  title: "Calendario | Reservas Casa",
+  title: "Calendario",
   description: "Calendario visual de reservas de la vivienda",
 };
 

@@ -18,7 +18,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
-  title: "Todas las reservas | Reservas Casa",
+  title: "Todas las reservas",
   description: "Historial y búsqueda de reservas",
 };
 

@@ -3,7 +3,7 @@
 // country code first, no "+", spaces or dashes (e.g. "5491123456789").
 // It lives in the environment so the number never needs a code change.
 
-export const SITE_NAME = "Casa Ventana";
+export const SITE_NAME = "Los Girasoles";
 
 export const WHATSAPP_NUMBER = process.env.WHATSAPP_NUMBER ?? "";
 

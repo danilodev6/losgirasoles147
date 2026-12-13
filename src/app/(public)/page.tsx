@@ -1,14 +1,20 @@
 import type { Metadata, Viewport } from "next";
+import { Instrument_Serif } from "next/font/google";
 import Image from "next/image";
 import Link from "next/link";
 import { LogIn } from "lucide-react";
 
 import { SITE_NAME, whatsappHref } from "@/lib/site";
 
+const displayFont = Instrument_Serif({
+  subsets: ["latin"],
+  weight: "400",
+  display: "swap",
+});
+
 export const metadata: Metadata = {
-  title: "Casa Ventana | Alquiler",
-  description:
-    "Alquiler de Casa Ventana. Consultá disponibilidad, precios y condiciones por WhatsApp.",
+  title: { absolute: `${SITE_NAME} | Alquiler` },
+  description: `Alquiler de ${SITE_NAME}. Consultá disponibilidad, precios y condiciones por WhatsApp.`,
 };
 
 export const viewport: Viewport = {
@@ -17,7 +23,7 @@ export const viewport: Viewport = {
 
 // Still frame shown while the video loads (and instead of it for visitors
 // who prefer reduced motion).
-const HERO_POSTER = "/casa-ventana-2026-12-08-10-13-49.webp";
+const HERO_POSTER = "/losgirasoles-2026-12-08-10-13-49.webp";
 
 function WhatsAppIcon({ className }: { className?: string }) {
   return (
@@ -36,7 +42,7 @@ function WhatsAppIcon({ className }: { className?: string }) {
 // discreet login link for the owner and the WhatsApp call to action.
 export default function LandingPage() {
   return (
-    <main className="relative h-dvh w-full overflow-hidden bg-zinc-950 text-white">
+    <main className="relative isolate flex min-h-dvh w-full flex-col overflow-hidden bg-zinc-950 text-white">
       <Image
         src={HERO_POSTER}
         alt=""
@@ -59,42 +65,43 @@ export default function LandingPage() {
       />
       <div
         aria-hidden="true"
-        className="absolute inset-0 bg-gradient-to-b from-black/55 via-black/15 to-black/65"
+        className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/55 via-black/50 to-black/75"
       />
 
-      <div className="absolute inset-x-0 top-0 flex justify-end p-4 pt-[max(1rem,env(safe-area-inset-top))] sm:p-6 sm:pt-[max(1.5rem,env(safe-area-inset-top))]">
+      <div className="relative z-10 flex justify-end px-4 pb-2 pt-[max(1rem,env(safe-area-inset-top))] sm:px-8 sm:pt-[max(1.5rem,env(safe-area-inset-top))]">
         <Link
           href="/login"
-          className="inline-flex min-h-11 items-center gap-2 rounded-full border border-white/30 bg-black/25 px-5 text-sm font-medium text-white backdrop-blur-md transition hover:bg-white/15"
+          className="inline-flex min-h-11 items-center gap-2 rounded-full border border-white/40 bg-black/40 px-5 text-sm font-medium text-white backdrop-blur-md transition-colors hover:bg-black/65 focus-visible:outline-white"
         >
           <LogIn aria-hidden="true" className="size-4" />
           Iniciar sesión
         </Link>
       </div>
 
-      <div className="relative flex h-full flex-col items-center justify-center gap-7 px-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] text-center">
-        <div className="flex flex-col gap-2">
-          <p className="text-xs font-semibold tracking-[0.35em] text-white/75 uppercase">
-            Alquiler
+      <div className="relative mx-auto flex w-full max-w-4xl flex-1 flex-col items-center justify-center gap-7 px-5 py-8 text-center sm:px-8 sm:pb-20">
+        <div className="flex flex-col items-center gap-4 sm:gap-5">
+          <p className="text-xs font-semibold tracking-[0.28em] text-[#fff5dd] uppercase sm:text-sm">
+            Alquiler temporario
           </p>
-          <h1 className="text-4xl font-semibold tracking-tight text-balance drop-shadow-[0_2px_16px_rgba(0,0,0,0.45)] sm:text-6xl">
+          <h1
+            className={`${displayFont.className} text-[clamp(3.5rem,10vw,8.5rem)] leading-[0.9] tracking-tight text-balance text-[#fff9ed] drop-shadow-[0_3px_24px_rgba(0,0,0,0.55)]`}
+          >
             {SITE_NAME}
           </h1>
+          <p className="max-w-sm text-base leading-relaxed font-medium text-balance text-white/95 sm:text-lg">
+            Consultá disponibilidad, precios y condiciones para tu estadía.
+          </p>
         </div>
 
         <a
           href={whatsappHref()}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex min-h-14 items-center justify-center gap-3 rounded-full bg-[#25D366] px-8 text-lg font-semibold text-white shadow-[0_10px_40px_rgba(0,0,0,0.35)] transition hover:scale-[1.02] hover:bg-[#1ebe5b] active:scale-100"
+          className="inline-flex min-h-14 items-center justify-center gap-2.5 rounded-full bg-[#d7f2bf] px-6 text-base font-semibold text-[#17321e] shadow-lg shadow-black/25 transition-colors hover:bg-[#e7f9d7] focus-visible:outline-white"
         >
-          <WhatsAppIcon className="size-6" />
-          Contactarme
+          <WhatsAppIcon className="size-5" />
+          Consultar por WhatsApp
         </a>
-
-        <p className="text-sm text-white/70">
-          Disponibilidad, precios y condiciones
-        </p>
       </div>
     </main>
   );

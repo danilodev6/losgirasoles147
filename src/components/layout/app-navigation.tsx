@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 
 import { SidebarNav } from "@/components/layout/sidebar-nav";
 import { logoutAction } from "@/lib/auth-actions";
+import { SITE_NAME } from "@/lib/site";
 
 // Client shell that wires the presentational SidebarNav to the real pathname.
 // Desktop shows a floating full-height sidebar; narrow widths get a basic top
@@ -24,7 +25,7 @@ export function AppNavigation() {
           </span>
           <div className="min-w-0">
             <p className="truncate text-xl font-bold tracking-tight text-zinc-950">
-              Calendar Ventana
+              {SITE_NAME}
             </p>
             <p className="mt-0.5 text-xs font-medium tracking-wide text-zinc-500">
               Gestión de reservas
@@ -53,7 +54,7 @@ export function AppNavigation() {
               <House className="size-4" />
             </span>
             <p className="truncate text-base font-bold tracking-tight">
-              Reservas Casa
+              {SITE_NAME}
             </p>
           </div>
           <button

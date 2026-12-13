@@ -6,7 +6,9 @@ import { expect, test as setup } from "@playwright/test";
 const authFile = "./e2e/.auth/user.json";
 
 setup("authenticate", async ({ page }) => {
-  await page.goto("/login");
+  await page.goto("/");
+  await page.getByRole("link", { name: "Iniciar sesión" }).click();
+  await expect(page).toHaveURL(/\/login$/);
   await page.getByLabel("Usuario").fill(process.env.E2E_USER ?? "maria");
   await page
     .getByLabel("Contraseña")

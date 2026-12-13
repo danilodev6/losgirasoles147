@@ -1,4 +1,4 @@
-// Reservas Casa v1 data model.
+// Los Girasoles v1 data model.
 //
 // Civil dates (checkIn, checkOut, Expense.date) are stored as canonical
 // "YYYY-MM-DD" TEXT so ordering and display never depend on timezones.

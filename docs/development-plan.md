@@ -1,4 +1,4 @@
-# Plan de desarrollo — Reservas Casa
+# Plan de desarrollo — Los Girasoles
 
 > Fuente de verdad para construir la v1 de manera incremental. Implementar **una sola fase por vez**, ejecutar sus validaciones y detenerse. La revisión y el commit son siempre manuales.
 
@@ -6,7 +6,7 @@
 
 ### Descripción
 
-Reservas Casa es una aplicación local, en español, para gestionar una única vivienda turística familiar. La pantalla principal es un calendario visual; además permite registrar y consultar reservas, administrar gastos y ver un balance simple.
+Los Girasoles es una aplicación local, en español, para gestionar una única vivienda turística familiar. La pantalla principal es un calendario visual; además permite registrar y consultar reservas, administrar gastos y ver un balance simple.
 
 ### Objetivo
 
@@ -96,7 +96,7 @@ Las páginas con Prisma serán dinámicas. Tras una mutación, revalidar las rut
 - Comentarios, documentación técnica dentro del código, mensajes de commit sugeridos y nombres de tests también se escriben en inglés para mantener consistencia. Los nombres propios de librerías y protocolos se conservan tal como existen.
 - Todo texto visible o comprensible por la usuaria debe estar en español: navegación, títulos, etiquetas, botones, ayudas, validaciones, confirmaciones, errores, estados vacíos, fechas formateadas y mensajes del launcher. Los valores internos como `PAID_FULL` se traducen mediante un único mapa de etiquetas y nunca se muestran directamente.
 - Los datos introducidos por la usuaria —nombre, localidad, notas, descripción de gastos— se guardan tal como fueron escritos; esta regla no los traduce ni altera.
-- El nombre preexistente del repositorio/directorio `calendar-ventana` se conserva porque fue elegido por el propietario del proyecto; es una excepción nominal y no habilita usar `ventana` ni otros términos españoles en identificadores nuevos.
+- Las carpetas locales del proyecto se llaman `losgirasoles` y el repositorio en GitHub se llama `losgirasoles147`, por el nombre de la propiedad.
 - Antes de cerrar cada fase, revisar los archivos nuevos o modificados para detectar identificadores en español o textos visibles en inglés. Cualquier excepción debe corresponder a una API externa y quedar justificada en la revisión de la fase.
 
 ## 4. Reglas de negocio críticas
@@ -196,7 +196,7 @@ Enums: `ReservationStatus { INQUIRY RESERVED CANCELLED COMPLETED }`, `PaymentSta
 ## 6. Estructura conceptual
 
 ```text
-calendar-ventana/
+losgirasoles/
 ├── docs/
 │   └── development-plan.md
 ├── prisma/
@@ -271,7 +271,7 @@ Obtener una aplicación Next.js vacía que arranque en macOS/Windows y tenga com
 #### Implementación
 
 1. Inicializar Next.js con App Router, TypeScript, `src/`, Tailwind y ESLint en el directorio actual.
-2. Antes del primer commit, inicializar Git manualmente en `calendar-ventana` y revisar el `.gitignore`. El agente no ejecuta `git init` salvo autorización explícita; la revisión y todos los commits siguen siendo humanos.
+2. Antes del primer commit, inicializar Git manualmente en `losgirasoles` y revisar el `.gitignore`. El agente no ejecuta `git init` salvo autorización explícita; la revisión y todos los commits siguen siendo humanos.
 3. Fijar y documentar Node LTS y npm mínimos (por ejemplo `.nvmrc` más `engines`; comprobar alternativa Windows en README cuando se cree).
 4. Instalar únicamente las dependencias del stack que vayan a usarse de inmediato; fijar versiones resueltas en `package-lock.json`.
 5. Agregar scripts cross-platform: `dev`, `build`, `start`, `lint`, `typecheck`, `test`, `test:run`. Evitar comandos Unix dentro de scripts npm.
@@ -1039,7 +1039,7 @@ Abrir la build de producción con doble clic, esperar disponibilidad y lanzar el
 3. Crear un launcher Node común: resolver directorios con `node:path`, ejecutar backup de arranque, iniciar servidor hijo en `127.0.0.1:3000`, sondear healthcheck con timeout, y abrir el navegador predeterminado solo cuando esté listo.
 4. Manejar puerto ocupado: si healthcheck identifica esta app, abrirla sin iniciar otra; si es otro proceso, mostrar instrucción humana y salir sin matarlo.
 5. Propagar `SIGINT`/`SIGTERM`, cerrar el hijo con gracia y ejecutar la política de backup de apagado. En Windows validar explícitamente el árbol de procesos; no asumir señales POSIX.
-6. Windows: wrapper `.cmd` mínimo que invoque Node y un acceso directo `Reservas Casa.lnk` creado manualmente durante instalación. Mantener una consola visible/minimizable con mensaje “No cerrar mientras usa la aplicación”; Ctrl+C o un wrapper “Detener Reservas Casa” realiza cierre correcto. Evitar políticas de ejecución PowerShell salvo que una prueba demuestre que `.cmd` no alcanza.
+6. Windows: wrapper `.cmd` mínimo que invoque Node y un acceso directo `Los Girasoles.lnk` creado manualmente durante instalación. Mantener una consola visible/minimizable con mensaje “No cerrar mientras usa la aplicación”; Ctrl+C o un wrapper “Detener Los Girasoles” realiza cierre correcto. Evitar políticas de ejecución PowerShell salvo que una prueba demuestre que `.cmd` no alcanza.
 7. macOS: wrapper `.command` equivalente para pruebas, más `npm run dev` para desarrollo.
 8. Decidir distribución de Node tras prueba: v1 recomendada instala Node LTS una vez durante preparación del equipo; si eso resulta frágil, distribuir un runtime Node portable compatible junto a la build, sin adoptar Electron.
 9. Explicar que cerrar la pestaña no detiene el servidor; la consola/acción Detener sí. No prometer backup por cierre de navegador.
@@ -1156,7 +1156,7 @@ Documentación operativa, wrappers Windows, ajustes de paths/procesos descubiert
 
 1. Preparar la build desde un checkout limpio con `npm ci` y migraciones de producción (`prisma migrate deploy`), nunca `migrate dev` en el equipo final.
 2. Instalar/copiar en una ruta sin privilegios de administrador y separar binarios de `data/`/`backups/`.
-3. Crear acceso directo “Reservas Casa”, probar doble clic, espera, navegador y uso normal.
+3. Crear acceso directo “Los Girasoles”, probar doble clic, espera, navegador y uso normal.
 4. Reiniciar Windows, comprobar persistencia, zona horaria, formatos y que no aparece firewall al limitar a `127.0.0.1`.
 5. Probar ruta con espacios, puerto ocupado, cierre incorrecto de consola y recuperación siguiente.
 6. Crear datos de prueba, backup, restaurar en una copia controlada y verificar contenido.
@@ -1237,7 +1237,7 @@ No medir cobertura como objetivo aislado. Un caso nuevo se agrega cuando protege
 ### Ejecución final local
 
 ```text
-Reservas Casa.lnk
+Los Girasoles.lnk
   -> wrapper Windows
   -> launcher Node
   -> snapshot seguro de arranque

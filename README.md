@@ -1,4 +1,4 @@
-# Reservas Casa
+# Los Girasoles
 
 Aplicación web para gestionar las reservas de una vivienda turística
 familiar: calendario visual, reservas, gastos y balance. Incluye un home

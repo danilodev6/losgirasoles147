@@ -12,7 +12,7 @@ import { formatPesos } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
-  title: "Balance | Reservas Casa",
+  title: "Balance",
   description: "Ingresos, gastos y resultado",
 };
 

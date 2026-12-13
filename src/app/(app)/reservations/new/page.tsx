@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { ReservationForm } from "@/components/reservations/reservation-form";
 
 export const metadata: Metadata = {
-  title: "Nueva reserva | Reservas Casa",
+  title: "Nueva reserva",
   description: "Registrar una consulta o reserva",
 };
 

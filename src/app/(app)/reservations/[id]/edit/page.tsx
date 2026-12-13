@@ -6,7 +6,7 @@ import { getReservationById } from "@/server/reservations";
 import { ReservationForm } from "@/components/reservations/reservation-form";
 
 export const metadata: Metadata = {
-  title: "Editar reserva | Reservas Casa",
+  title: "Editar reserva",
   description: "Modificar los datos de una reserva",
 };
 

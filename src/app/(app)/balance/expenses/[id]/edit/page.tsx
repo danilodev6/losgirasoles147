@@ -6,7 +6,7 @@ import { getExpenseById } from "@/server/expenses";
 import { ExpenseForm } from "@/components/balance/expense-form";
 
 export const metadata: Metadata = {
-  title: "Editar gasto | Reservas Casa",
+  title: "Editar gasto",
   description: "Modificar un gasto registrado",
 };
 
