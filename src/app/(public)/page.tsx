@@ -14,7 +14,7 @@ const displayFont = Instrument_Serif({
 
 export const metadata: Metadata = {
   title: { absolute: `${SITE_NAME} | Alquiler` },
-  description: `Alquiler de ${SITE_NAME}. Consultá disponibilidad, precios y condiciones por WhatsApp.`,
+  description: `Alquiler de ${SITE_NAME} en Sierra de la Ventana. Consultá disponibilidad, precios y condiciones por WhatsApp.`,
 };
 
 export const viewport: Viewport = {
@@ -47,22 +47,31 @@ export default function LandingPage() {
         src={HERO_POSTER}
         alt=""
         fill
-        priority
         sizes="100vw"
-        className="object-cover"
+        className="hidden scale-110 object-cover blur-2xl portrait:block"
       />
-      <video
-        src="/hero.mp4"
-        poster={HERO_POSTER}
-        autoPlay
-        loop
-        muted
-        playsInline
-        preload="metadata"
-        aria-hidden="true"
-        tabIndex={-1}
-        className="absolute inset-0 size-full object-cover motion-reduce:hidden"
-      />
+      <div className="absolute inset-0 portrait:inset-y-auto portrait:top-1/2 portrait:aspect-video portrait:-translate-y-1/2 portrait:[mask-image:linear-gradient(to_bottom,transparent,black_12%,black_88%,transparent)]">
+        <Image
+          src={HERO_POSTER}
+          alt=""
+          fill
+          priority
+          sizes="100vw"
+          className="object-cover"
+        />
+        <video
+          src="/hero.mp4"
+          poster={HERO_POSTER}
+          autoPlay
+          loop
+          muted
+          playsInline
+          preload="metadata"
+          aria-hidden="true"
+          tabIndex={-1}
+          className="absolute inset-0 size-full object-cover motion-reduce:hidden"
+        />
+      </div>
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/55 via-black/50 to-black/75"
@@ -88,6 +97,9 @@ export default function LandingPage() {
           >
             {SITE_NAME}
           </h1>
+          <p className="text-base font-semibold text-[#fff5dd] sm:text-xl">
+            Sierra de la Ventana
+          </p>
           <p className="max-w-sm text-base leading-relaxed font-medium text-balance text-white/95 sm:text-lg">
             Consultá disponibilidad, precios y condiciones para tu estadía.
           </p>
