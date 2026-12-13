@@ -49,7 +49,7 @@ export function applyMigrations(url: string): void {
   // npx resolves through npx.cmd on Windows without shell-specific syntax.
   const packageRunner = process.platform === "win32" ? "npx.cmd" : "npx";
   execFileSync(packageRunner, ["prisma", "migrate", "deploy"], {
-    env: { ...process.env, DATABASE_URL: url },
+    env: { ...process.env, DATABASE_URL: url, DATABASE_URL_UNPOOLED: url },
     stdio: "pipe",
     timeout: MIGRATION_TIMEOUT_MS,
   });

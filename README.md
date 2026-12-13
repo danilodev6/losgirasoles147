@@ -1,8 +1,9 @@
 # Reservas Casa
 
 Aplicación web para gestionar las reservas de una vivienda turística
-familiar: calendario visual, reservas, gastos y balance. Desplegada en
-Vercel con PostgreSQL.
+familiar: calendario visual, reservas, gastos y balance. Incluye un home
+público con video y contacto por WhatsApp para quienes quieren alquilar,
+y el panel privado de gestión. Desplegada en Vercel con PostgreSQL.
 
 ## Requisitos
 
@@ -53,9 +54,14 @@ npm run build
    host *sin* `-pooler`).
 3. Ir en Vercel a **Settings → Environment Variables** y agregar (para
    Production; tildar también Preview si querés probar branches):
-   - `DATABASE_URL`: pegar la connection string **directa** de Neon. **NO**
-     usar la local de ejemplo (`127.0.0.1` falla con `P1001`), ni la pooled
-     (el pool transaccional rompe las transacciones interactivas de Prisma).
+   - `DATABASE_URL_UNPOOLED`: la **connection string directa** de Neon. La
+     integración de Neon en Vercel la agrega sola; la app la usa tanto en
+     runtime como en las migraciones. Si no apareció, abrí Neon → Connect,
+     desactivá **Connection pooling** y cargala con este nombre en Vercel.
+     **NO** usar la pooled (host con `-pooler`): rompe las transacciones
+     interactivas de Prisma y `prisma migrate deploy`.
+   - `DATABASE_URL`: la deja la integración (pooled). No hace falta tocarla;
+     solo se usa como fallback cuando `DATABASE_URL_UNPOOLED` no existe.
    - `APP_USER`: nombre de usuaria (p. ej. `maria`).
    - `APP_PASSWORD_HASH`: hash bcrypt de la contraseña (coste 10):
      ```bash
@@ -67,6 +73,9 @@ npm run build
      ```bash
      openssl rand -base64 32
      ```
+   - `WHATSAPP_NUMBER`: número de WhatsApp que recibe las consultas del
+     home público. Formato internacional y solo dígitos (código de país
+     primero, sin `+`, espacios ni guiones; p. ej. `5491123456789`).
 4. **Redeploy** (Deployments → ⋯ → Redeploy) para que el build tome las
    variables. Si algo falta o la URL apunta a localhost, el build falla
    rápido con un mensaje `deploy-env:` que dice exactamente qué corregir
@@ -76,9 +85,11 @@ npm run build
 
 ## Acceso
 
-Toda la app exige sesión salvo `/login` y `/api/health` (sin datos, solo
-para monitoreo). Hay una usuaria única definida por `APP_USER`; para rotar
-la contraseña basta con actualizar `APP_PASSWORD_HASH` en Vercel.
+El home público (`/`) y `/login` no exigen sesión, igual que
+`/api/health` (sin datos, solo para monitoreo). La gestión
+(`/calendar`, `/reservations`, `/balance`) exige sesión. Hay una usuaria
+única definida por `APP_USER`; para rotar la contraseña basta con
+actualizar `APP_PASSWORD_HASH` en Vercel.
 
 > Nota de seguridad: la app queda expuesta en internet. Usar una contraseña
 > larga y considerar la protección con contraseña deploys de Vercel

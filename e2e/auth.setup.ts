@@ -12,6 +12,6 @@ setup("authenticate", async ({ page }) => {
     .getByLabel("Contraseña")
     .fill(process.env.E2E_PASSWORD ?? "leia1234");
   await page.getByRole("button", { name: "Ingresar" }).click();
-  await expect(page).toHaveURL(/127\.0\.0\.1:\d+\/$/);
+  await expect(page).toHaveURL(/127\.0\.0\.1:\d+\/calendar$/);
   await page.context().storageState({ path: authFile });
 });

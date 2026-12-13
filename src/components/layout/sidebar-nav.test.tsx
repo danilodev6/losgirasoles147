@@ -26,7 +26,7 @@ vi.mock("next/link", () => ({
 }));
 
 const EXPECTED_LINKS = [
-  { label: "Calendario", href: "/" },
+  { label: "Calendario", href: "/calendar" },
   { label: "Nueva reserva", href: "/reservations/new" },
   { label: "Todas las reservas", href: "/reservations" },
   { label: "Balance", href: "/balance" },
@@ -34,7 +34,7 @@ const EXPECTED_LINKS = [
 
 describe("SidebarNav", () => {
   it("renders exactly the four primary destinations with Spanish labels", () => {
-    render(<SidebarNav currentPath="/" />);
+    render(<SidebarNav currentPath="/calendar" />);
     const links = screen.getAllByRole("link");
     expect(links).toHaveLength(4);
     for (const { label, href } of EXPECTED_LINKS) {
@@ -70,7 +70,7 @@ describe("SidebarNav", () => {
   });
 
   it("keeps every target at least 48px tall for easy tapping", () => {
-    render(<SidebarNav currentPath="/" />);
+    render(<SidebarNav currentPath="/calendar" />);
     const nav = screen.getByRole("navigation");
     const links = within(nav).getAllByRole("link");
     for (const link of links) {

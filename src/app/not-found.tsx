@@ -17,7 +17,7 @@ export default function GlobalNotFound() {
           <p className="text-zinc-600">
             Volvé al calendario para seguir trabajando.
           </p>
-          <Link href="/" className={buttonVariants()}>
+          <Link href="/calendar" className={buttonVariants()}>
             Ir al Calendario
           </Link>
         </CardContent>

@@ -16,7 +16,11 @@ async function globalSetup(): Promise<void> {
   const packageRunner = process.platform === "win32" ? "npx.cmd" : "npx";
   execFileSync(packageRunner, ["prisma", "migrate", "deploy"], {
     cwd: process.cwd(),
-    env: { ...process.env, DATABASE_URL: TEST_DATABASE_URL },
+    env: {
+      ...process.env,
+      DATABASE_URL: TEST_DATABASE_URL,
+      DATABASE_URL_UNPOOLED: TEST_DATABASE_URL,
+    },
     stdio: "pipe",
     timeout: 180000,
   });

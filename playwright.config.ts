@@ -65,6 +65,7 @@ export default defineConfig({
       PORT: String(port),
       HOSTNAME: "127.0.0.1",
       DATABASE_URL: testDatabaseUrl(),
+      DATABASE_URL_UNPOOLED: testDatabaseUrl(),
     } as Record<string, string>,
     timeout: 120000,
   },

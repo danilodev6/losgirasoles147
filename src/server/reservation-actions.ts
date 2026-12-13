@@ -83,7 +83,7 @@ export async function createReservationAction(
   await requireUsername();
   const result = await createReservationActionWithClient(input, db);
   if (result.ok) {
-    revalidatePath("/");
+    revalidatePath("/calendar");
     revalidatePath("/reservations");
     revalidatePath("/balance");
   }
@@ -117,7 +117,7 @@ export async function updateReservationAction(
   await requireUsername();
   const result = await updateReservationActionWithClient(payload, db);
   if (result.ok) {
-    revalidatePath("/");
+    revalidatePath("/calendar");
     revalidatePath("/reservations");
     revalidatePath(`/reservations/${payload.id}`);
     revalidatePath("/balance");
@@ -150,7 +150,7 @@ export async function cancelReservationAction(
   await requireUsername();
   const result = await cancelReservationActionWithClient(id, db);
   if (result.ok) {
-    revalidatePath("/");
+    revalidatePath("/calendar");
     revalidatePath("/reservations");
     revalidatePath(`/reservations/${id}`);
     revalidatePath("/balance");
@@ -178,7 +178,7 @@ export async function deleteReservationAction(
   await requireUsername();
   const result = await deleteReservationActionWithClient(id, db);
   if (result.ok) {
-    revalidatePath("/");
+    revalidatePath("/calendar");
     revalidatePath("/reservations");
     revalidatePath("/balance");
   }

@@ -4,7 +4,7 @@ import { findActiveHref } from "@/components/layout/navigation";
 
 describe("findActiveHref", () => {
   it("matches each primary route exactly", () => {
-    expect(findActiveHref("/")).toBe("/");
+    expect(findActiveHref("/calendar")).toBe("/calendar");
     expect(findActiveHref("/reservations/new")).toBe("/reservations/new");
     expect(findActiveHref("/reservations")).toBe("/reservations");
     expect(findActiveHref("/balance")).toBe("/balance");
@@ -16,7 +16,8 @@ describe("findActiveHref", () => {
   });
 
   it("only matches the calendar route exactly", () => {
-    expect(findActiveHref("/balance")).not.toBe("/");
+    expect(findActiveHref("/balance")).not.toBe("/calendar");
+    expect(findActiveHref("/")).toBeNull();
     expect(findActiveHref("/unknown")).toBeNull();
   });
 });

@@ -65,7 +65,7 @@ test("creates an inquiry and finds it in the calendar, history and detail", asyn
   });
   await expect(page).toHaveURL(/\/reservations\/(?!new)[^/]+$/);
 
-  await page.goto("/");
+  await page.goto("/calendar");
   await expect(
     page.locator(".fc-event-title", { hasText: "Huésped E2E Uno · Consulta" }),
   ).not.toHaveCount(0);

@@ -20,7 +20,7 @@ export interface NavigationItem {
 // Single source of truth for the four primary destinations.
 // Routes stay in English while visible labels are in Spanish.
 export const NAVIGATION_ITEMS: NavigationItem[] = [
-  { href: "/", label: "Calendario", icon: Calendar, tint: "sky" },
+  { href: "/calendar", label: "Calendario", icon: Calendar, tint: "sky" },
   { href: "/reservations/new", label: "Nueva reserva", icon: CalendarPlus, tint: "emerald" },
   { href: "/reservations", label: "Todas las reservas", icon: BookOpen, tint: "violet" },
   { href: "/balance", label: "Balance", icon: Scale, tint: "amber" },

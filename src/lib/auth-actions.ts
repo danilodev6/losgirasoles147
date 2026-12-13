@@ -43,7 +43,7 @@ export async function loginAction(
 
   const store = await cookies();
   store.set(SESSION_COOKIE, await signSession(username), sessionCookieOptions());
-  redirect("/");
+  redirect("/calendar");
 }
 
 export async function logoutAction(): Promise<void> {

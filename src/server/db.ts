@@ -8,7 +8,11 @@ import { PrismaClient } from "@/generated/prisma/client";
 // reaches it through Server Actions and Route Handlers.
 
 function resolveConnectionString(url?: string): string {
-  const connectionString = url ?? process.env.DATABASE_URL;
+  // Neon's Vercel integration exposes the pooled URL as DATABASE_URL and the
+  // direct one as DATABASE_URL_UNPOOLED. Prisma's interactive transactions
+  // and migrations need the direct connection, so prefer it when present.
+  const connectionString =
+    url ?? process.env.DATABASE_URL_UNPOOLED ?? process.env.DATABASE_URL;
   if (connectionString === undefined || connectionString.trim() === "") {
     throw new Error(
       "DATABASE_URL is not set. Point it at the PostgreSQL database.",
