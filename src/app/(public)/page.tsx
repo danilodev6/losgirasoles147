@@ -38,19 +38,11 @@ function WhatsAppIcon({ className }: { className?: string }) {
   );
 }
 
-// Public one-screen landing: full-bleed looping video, no scrolling, a
-// discreet login link for the owner and the WhatsApp call to action.
+// Full-bleed video in landscape and a separate media panel in portrait.
 export default function LandingPage() {
   return (
-    <main className="relative isolate flex min-h-dvh w-full flex-col overflow-hidden bg-zinc-950 text-white">
-      <Image
-        src={HERO_POSTER}
-        alt=""
-        fill
-        sizes="100vw"
-        className="hidden scale-110 object-cover blur-2xl portrait:block"
-      />
-      <div className="absolute inset-0 portrait:inset-y-auto portrait:top-1/2 portrait:aspect-video portrait:-translate-y-1/2 portrait:[mask-image:linear-gradient(to_bottom,transparent,black_12%,black_88%,transparent)]">
+    <main className="relative isolate flex min-h-dvh w-full flex-col overflow-hidden bg-zinc-950 text-white portrait:grid portrait:min-h-[max(100dvh,36rem)] portrait:grid-rows-2">
+      <div className="absolute inset-0 portrait:relative portrait:order-last portrait:overflow-hidden">
         <Image
           src={HERO_POSTER}
           alt=""
@@ -71,49 +63,53 @@ export default function LandingPage() {
           tabIndex={-1}
           className="absolute inset-0 size-full object-cover motion-reduce:hidden"
         />
-      </div>
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/55 via-black/50 to-black/75"
-      />
-
-      <div className="relative z-10 flex justify-end px-4 pb-2 pt-[max(1rem,env(safe-area-inset-top))] sm:px-8 sm:pt-[max(1.5rem,env(safe-area-inset-top))]">
-        <Link
-          href="/login"
-          className="inline-flex min-h-11 items-center gap-2 rounded-full border border-white/40 bg-black/40 px-5 text-sm font-medium text-white backdrop-blur-md transition-colors hover:bg-black/65 focus-visible:outline-white"
-        >
-          <LogIn aria-hidden="true" className="size-4" />
-          Iniciar sesión
-        </Link>
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/55 via-black/50 to-black/75 portrait:hidden"
+        />
       </div>
 
-      <div className="relative mx-auto flex w-full max-w-4xl flex-1 flex-col items-center justify-center gap-7 px-5 py-8 text-center sm:px-8 sm:pb-20">
-        <div className="flex flex-col items-center gap-4 sm:gap-5">
-          <p className="text-xs font-semibold tracking-[0.28em] text-[#fff5dd] uppercase sm:text-sm">
-            Alquiler temporario
-          </p>
-          <h1
-            className={`${displayFont.className} text-[clamp(3.5rem,10vw,8.5rem)] leading-[0.9] tracking-tight text-balance text-[#fff9ed] drop-shadow-[0_3px_24px_rgba(0,0,0,0.55)]`}
+      <div className="relative flex flex-1 flex-col portrait:bg-[#17241b]">
+        <div className="relative z-10 flex justify-end px-4 pb-2 pt-[max(1rem,env(safe-area-inset-top))] sm:px-8 sm:pt-[max(1.5rem,env(safe-area-inset-top))]">
+          <Link
+            href="/login"
+            className="inline-flex min-h-11 items-center gap-2 rounded-full border border-white/40 bg-black/40 px-5 text-sm font-medium text-white backdrop-blur-md transition-colors hover:bg-black/65 focus-visible:outline-white"
           >
-            {SITE_NAME}
-          </h1>
-          <p className="text-base font-semibold text-[#fff5dd] sm:text-xl">
-            Sierra de la Ventana
-          </p>
-          <p className="max-w-sm text-base leading-relaxed font-medium text-balance text-white/95 sm:text-lg">
-            Consultá disponibilidad, precios y condiciones para tu estadía.
-          </p>
+            <LogIn aria-hidden="true" className="size-4" />
+            Iniciar sesión
+          </Link>
         </div>
 
-        <a
-          href={whatsappHref()}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex min-h-14 items-center justify-center gap-2.5 rounded-full bg-[#d7f2bf] px-6 text-base font-semibold text-[#17321e] shadow-lg shadow-black/25 transition-colors hover:bg-[#e7f9d7] focus-visible:outline-white"
-        >
-          <WhatsAppIcon className="size-5" />
-          Consultar por WhatsApp
-        </a>
+        <div className="relative mx-auto flex w-full max-w-4xl flex-1 flex-col items-center justify-center gap-7 px-5 py-8 text-center sm:px-8 sm:pb-20 portrait:gap-4 portrait:pt-2 portrait:pb-5">
+          <div className="flex flex-col items-center gap-4 sm:gap-5 portrait:gap-2.5">
+            <p className="text-xs font-semibold tracking-[0.28em] text-[#fff5dd] uppercase sm:text-sm">
+              Alquiler temporario
+            </p>
+            <div className="flex flex-col items-center gap-1.5 sm:gap-2">
+              <h1
+                className={`${displayFont.className} text-[clamp(3.5rem,10vw,8.5rem)] leading-[0.9] tracking-tight text-balance text-[#fff9ed] drop-shadow-[0_3px_24px_rgba(0,0,0,0.55)] portrait:text-[clamp(2.75rem,10vw,5rem)]`}
+              >
+                {SITE_NAME}
+              </h1>
+              <p className="text-xl leading-tight font-semibold text-[#fff5dd] sm:text-3xl">
+                Sierra de la Ventana
+              </p>
+            </div>
+            <p className="max-w-sm text-base leading-relaxed font-medium text-balance text-white/95 sm:text-lg portrait:text-sm">
+              Consultá disponibilidad, precios y condiciones para tu estadía.
+            </p>
+          </div>
+
+          <a
+            href={whatsappHref()}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex min-h-14 items-center justify-center gap-2.5 rounded-full bg-[#d7f2bf] px-6 text-base font-semibold text-[#17321e] shadow-lg shadow-black/25 transition-colors hover:bg-[#e7f9d7] focus-visible:outline-white portrait:min-h-11"
+          >
+            <WhatsAppIcon className="size-5" />
+            Consultar por WhatsApp
+          </a>
+        </div>
       </div>
     </main>
   );
