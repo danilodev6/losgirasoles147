@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { LogIn } from "lucide-react";
 
-import { SITE_NAME, whatsappHref } from "@/lib/site";
+import { SITE_NAME, instagramHref, whatsappHref } from "@/lib/site";
 
 const displayFont = Instrument_Serif({
   subsets: ["latin"],
@@ -38,8 +38,30 @@ function WhatsAppIcon({ className }: { className?: string }) {
   );
 }
 
+// lucide dropped its brand icons, so the social glyphs are inlined like this.
+function InstagramIcon({ className }: { className?: string }) {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.8}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+    >
+      <rect x="3" y="3" width="18" height="18" rx="5" />
+      <circle cx="12" cy="12" r="4" />
+      <circle cx="17.2" cy="6.8" r="1" fill="currentColor" stroke="none" />
+    </svg>
+  );
+}
+
 // Full-bleed video in landscape and a separate media panel in portrait.
 export default function LandingPage() {
+  const instagramUrl = instagramHref();
+
   return (
     <main className="relative isolate flex min-h-dvh w-full flex-col overflow-hidden bg-zinc-950 text-white portrait:grid portrait:min-h-[max(100dvh,36rem)] portrait:grid-rows-2">
       <div className="absolute inset-0 portrait:relative portrait:order-last portrait:overflow-hidden">
@@ -100,15 +122,28 @@ export default function LandingPage() {
             </p>
           </div>
 
-          <a
-            href={whatsappHref()}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex min-h-14 items-center justify-center gap-2.5 rounded-full bg-[#d7f2bf] px-6 text-base font-semibold text-[#17321e] shadow-lg shadow-black/25 transition-colors hover:bg-[#e7f9d7] focus-visible:outline-white portrait:min-h-11"
-          >
-            <WhatsAppIcon className="size-5" />
-            Consultar por WhatsApp
-          </a>
+          <div className="flex flex-col items-center gap-3 portrait:gap-2">
+            <a
+              href={whatsappHref()}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-14 items-center justify-center gap-2.5 rounded-full bg-[#d7f2bf] px-6 text-base font-semibold text-[#17321e] shadow-lg shadow-black/25 transition-colors hover:bg-[#e7f9d7] focus-visible:outline-white portrait:min-h-11"
+            >
+              <WhatsAppIcon className="size-5" />
+              Consultar por WhatsApp
+            </a>
+            {instagramUrl !== null && (
+              <a
+                href={instagramUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-12 items-center justify-center gap-2.5 rounded-full border border-white/40 bg-black/40 px-6 text-sm font-semibold text-white backdrop-blur-md transition-colors hover:bg-black/65 focus-visible:outline-white portrait:min-h-11"
+              >
+                <InstagramIcon className="size-4" />
+                Seguinos en Instagram
+              </a>
+            )}
+          </div>
         </div>
       </div>
     </main>

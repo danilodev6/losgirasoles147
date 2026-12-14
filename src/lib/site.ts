@@ -7,6 +7,18 @@ export const SITE_NAME = "Los Girasoles";
 
 export const WHATSAPP_NUMBER = process.env.WHATSAPP_NUMBER ?? "";
 
+// Instagram handle of the property (with or without the leading "@").
+// It lives in the environment like the WhatsApp number so the account can
+// change without a code edit; when unset the button is hidden.
+export const INSTAGRAM_USERNAME = process.env.INSTAGRAM_USERNAME ?? "";
+
+export function instagramHref(
+  username: string = INSTAGRAM_USERNAME,
+): string | null {
+  const handle = username.trim().replace(/^@+/, "");
+  return handle === "" ? null : `https://www.instagram.com/${handle}/`;
+}
+
 export const WHATSAPP_MESSAGE = [
   "Hola, estoy interesado en alquilar la propiedad.",
   "",

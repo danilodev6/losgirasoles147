@@ -76,6 +76,8 @@ npm run build
    - `WHATSAPP_NUMBER`: número de WhatsApp que recibe las consultas del
      home público. Formato internacional y solo dígitos (código de país
      primero, sin `+`, espacios ni guiones; p. ej. `5491123456789`).
+   - `INSTAGRAM_USERNAME`: usuario de Instagram del alquiler, sin `@`
+     (p. ej. `losgirasoles147`). Si no está, el botón no se muestra.
 4. **Redeploy** (Deployments → ⋯ → Redeploy) para que el build tome las
    variables. Si algo falta o la URL apunta a localhost, el build falla
    rápido con un mensaje `deploy-env:` que dice exactamente qué corregir
